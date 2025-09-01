@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Setup script for LLM Tools and Callbacks project.
+Setup utilities for LLM Tools and Callbacks project.
 
-This script helps set up the development environment and install dependencies.
+This module provides utilities for setting up the development environment using uv.
 """
 
 import os
@@ -25,34 +25,28 @@ def run_command(command, description):
 
 
 def setup_project():
-    """Set up the project environment."""
-    print("Setting up LLM Tools and Callbacks project...\n")
+    """Set up the project environment using uv."""
+    print("Setting up LLM Tools and Callbacks project with uv...\n")
     
     # Check if we're in the right directory
-    if not Path("requirements.txt").exists():
-        print("Error: requirements.txt not found. Please run this script from the project root.")
+    if not Path("pyproject.toml").exists():
+        print("Error: pyproject.toml not found. Please run this script from the project root.")
         return False
     
-    # Create virtual environment
-    if not Path("venv").exists():
-        print("Creating virtual environment...")
-        if not run_command("python3 -m venv venv", "Creating virtual environment"):
-            return False
-    
-    # Determine activation command based on OS
-    if sys.platform == "win32":
-        activate_cmd = "venv\\Scripts\\activate"
-        pip_cmd = "venv\\Scripts\\pip"
-    else:
-        activate_cmd = "source venv/bin/activate"
-        pip_cmd = "venv/bin/pip"
-    
-    # Install dependencies
-    print("\nInstalling dependencies...")
-    if not run_command(f"{pip_cmd} install --upgrade pip", "Upgrading pip"):
+    # Check if uv is installed
+    if not run_command("uv --version", "Checking uv installation"):
+        print("Error: uv is not installed. Please install uv first:")
+        print("  curl -LsSf https://astral.sh/uv/install.sh | sh")
         return False
     
-    if not run_command(f"{pip_cmd} install -r requirements.txt", "Installing project dependencies"):
+    # Install dependencies using uv
+    print("\nInstalling dependencies with uv...")
+    if not run_command("uv sync", "Installing project dependencies"):
+        return False
+    
+    # Install development dependencies
+    print("\nInstalling development dependencies...")
+    if not run_command("uv sync --dev", "Installing development dependencies"):
         return False
     
     # Create .env file if it doesn't exist
@@ -68,30 +62,20 @@ def setup_project():
         else:
             print("⚠ env.example not found, skipping .env creation")
     
-    # Install development dependencies
-    print("\nInstalling development dependencies...")
-    dev_deps = ["jupyter", "ipykernel", "black", "flake8"]
-    for dep in dev_deps:
-        run_command(f"{pip_cmd} install {dep}", f"Installing {dep}")
-    
     # Set up Jupyter kernel
     print("\nSetting up Jupyter kernel...")
     kernel_name = "llm-tools-callbacks"
-    run_command(f"{pip_cmd} install ipykernel", "Installing ipykernel")
-    run_command(f"{pip_cmd} run python -m ipykernel install --user --name={kernel_name} --display-name='LLM Tools and Callbacks'", 
+    run_command("uv run python -m ipykernel install --user --name={kernel_name} --display-name='LLM Tools and Callbacks'", 
                 "Installing Jupyter kernel")
     
     print("\n" + "="*50)
     print("✓ Project setup completed successfully!")
     print("\nNext steps:")
     print("1. Edit .env file with your API keys")
-    print("2. Activate virtual environment:")
-    if sys.platform == "win32":
-        print("   venv\\Scripts\\activate")
-    else:
-        print("   source venv/bin/activate")
+    print("2. Activate the uv environment:")
+    print("   uv shell")
     print("3. Start Jupyter notebook:")
-    print("   jupyter notebook")
+    print("   uv run jupyter notebook")
     print("4. Open notebooks/01_basic_tools_demo.ipynb")
     print("\nHappy coding! 🚀")
     
@@ -99,32 +83,46 @@ def setup_project():
 
 
 def run_tests():
-    """Run the test suite."""
-    print("Running tests...")
-    return run_command("python -m pytest tests/ -v", "Running test suite")
+    """Run the test suite using uv."""
+    print("Running tests with uv...")
+    return run_command("uv run pytest tests/ -v", "Running test suite")
 
 
 def format_code():
-    """Format code using black."""
-    print("Formatting code...")
-    return run_command("black src/ tests/", "Formatting code with black")
+    """Format code using black via uv."""
+    print("Formatting code with uv...")
+    return run_command("uv run black src/ tests/", "Formatting code with black")
 
 
 def lint_code():
-    """Lint code using flake8."""
-    print("Linting code...")
-    return run_command("flake8 src/ tests/", "Linting code with flake8")
+    """Lint code using flake8 via uv."""
+    print("Linting code with uv...")
+    return run_command("uv run flake8 src/ tests/", "Linting code with flake8")
+
+
+def install_dev_deps():
+    """Install development dependencies."""
+    print("Installing development dependencies with uv...")
+    return run_command("uv sync --dev", "Installing development dependencies")
+
+
+def update_deps():
+    """Update dependencies."""
+    print("Updating dependencies with uv...")
+    return run_command("uv lock --upgrade", "Updating dependencies")
 
 
 def main():
     """Main function."""
     if len(sys.argv) < 2:
-        print("Usage: python setup.py [setup|test|format|lint]")
+        print("Usage: uv run python -m src.utils.setup [setup|test|format|lint|dev|update]")
         print("\nCommands:")
         print("  setup   - Set up the project environment")
         print("  test    - Run the test suite")
         print("  format  - Format code with black")
         print("  lint    - Lint code with flake8")
+        print("  dev     - Install development dependencies")
+        print("  update  - Update dependencies")
         return
     
     command = sys.argv[1].lower()
@@ -137,9 +135,13 @@ def main():
         format_code()
     elif command == "lint":
         lint_code()
+    elif command == "dev":
+        install_dev_deps()
+    elif command == "update":
+        update_deps()
     else:
         print(f"Unknown command: {command}")
-        print("Available commands: setup, test, format, lint")
+        print("Available commands: setup, test, format, lint, dev, update")
 
 
 if __name__ == "__main__":
