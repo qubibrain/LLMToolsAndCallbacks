@@ -154,3 +154,17 @@ cython_debug/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+
+# Chroma Database
+.chroma/
+.chroma/chroma_db
+.chroma/chroma_db.db
+.chroma/chroma_db.db-shm
+.chroma/chroma_db.db-wal
+chroma_db
+
+## Remove from here as they become available
+src/callbacks
+src/tools/basic_tools.py
+tests/test_tools.py

@@ -46,6 +46,8 @@ dependencies = [
     "python-dotenv>=0.19.0",
     "pydantic>=2.0.0",
     "gradio>=4.44.1",
+    "chromadb>=0.5.23",
+    "sentence-transformers>=3.2.1",
 ]
 
 [project.optional-dependencies]
@@ -67,6 +69,12 @@ Issues = "https://github.com/yourusername/llm-tools-callbacks/issues"
 
 [project.scripts]
 llm-tools-setup = "src.utils.setup:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+    "pytest-asyncio>=0.24.0",
+]
 
 [tool.black]
 line-length = 88
